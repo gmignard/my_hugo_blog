@@ -955,16 +955,17 @@ span.link-subtitle {
     }
   }
 
-  /* Hover effect sur les liens (comme les articles) */
+  /* Hover effect sur les liens (comme les articles)
+     box-shadow au lieu de padding + marge négative : sinon Firefox
+     sous-estime la largeur des éléments flex et coupe les lignes */
   .essentiels-content a {
-    transition: background-color 0.2s ease;
-    padding: 0 2px;
-    margin: 0 -2px;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
     border-radius: 2px;
     border-bottom: none;
 
     &:hover {
       background-color: rgba(0, 0, 0, 0.12);
+      box-shadow: 2px 0 0 rgba(0, 0, 0, 0.12), -2px 0 0 rgba(0, 0, 0, 0.12);
     }
   }
 }

@@ -14,7 +14,7 @@ resources:
 
 - **[Louise Carmen Honoré](https://louisecarmen.com/products/capsule-honore) + [Rhodia Carnet Piqué Classic.](https://amzn.to/4xfqZKJ)** *Journaling*
 - **[Stylo Plume Kaweco BRASS Sport](https://papeterie-makkura.fr/fr/stylos-plume/6228-3446-stylo-plume-kaweco-brass-sport.html?affp=23340#/taille_de_la_plume-f_fin) + [Kaweco Midnight Blue](https://papeterie-makkura.fr/fr/cartouches-d-encre/6196-cartouches-encre-kaweco-bleu-de-minuit-4250278602246.html?affp=23340)** *Écriture posée*
-- **[Stylo Plume MUJI](https://amzn.to/4sCHPSg) + [Kaweco Smeokey Grey](https://papeterie-makkura.fr/fr/cartouches-d-encre/6203-cartouches-encre-kaweco-gris-fume-4250278611323.html?affp=23340)** *Écriture alternative*
+- **[Stylo Plume MUJI](https://amzn.to/4sCHPSg) + [Kaweco Smokey Grey](https://papeterie-makkura.fr/fr/cartouches-d-encre/6203-cartouches-encre-kaweco-gris-fume-4250278611323.html?affp=23340)** *Écriture alternative*
 - **Brother Deluxe 800** *Traitement de texte déconnecté*
 - **[DAK](https://www.dakcoffeeroasters.com) + [La Fumisterie](https://la-fumisterie.com) + [Sable](https://www.sable.cafe)** *Torréfactions du moment*
 - **[Kindle Paperwhite](https://amzn.to/4abCut5)** *Plaisir de lire*
@@ -25,11 +25,11 @@ resources:
 - **[Calepino](https://calepino.fr/) + [Pilot G2](https://amzn.to/4rmej1T)** *L’écriture de poche et de terrain*
 - **[iPhone 15 Pro](https://amzn.to/44wS7Ig)** *Toujours dans la poche*
 - **[AirPods](https://amzn.to/4k9bXkB)** *Toujours utiles*
-- **[Victorinox Huntsman](https://amzn.to/49RSema)** *Un de mes couteau favori*
+- **[Victorinox Huntsman](https://amzn.to/49RSema)** *Un de mes couteaux favoris*
 
 ### Capturer
 
-- **[Fuji X-H2S](https://dp.gt/a/96cbwbtsa)** *Le coeur de mon [setup vidéo Run & Gun](https://gregorymignard.com/setup-video-fuji-xh2s/)*
+- **[Fuji X-H2S](https://dp.gt/a/96cbwbtsa)** *Le cœur de mon [setup vidéo Run & Gun](https://gregorymignard.com/setup-video-fuji-xh2s/)*
 - **[Fuji X-E5](https://dp.gt/a/l40v10yie)** *L’appareil du quotidien*
 - **[Dji Air 3](https://dp.gt/a/s0jvpf19d)** *Le drone du moment*
 - **[Dji Osmo Pocket 4P](https://dp.gt/a/2eajb0pxm)** *Une mini caméra*
