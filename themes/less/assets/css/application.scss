@@ -119,7 +119,8 @@ h5 {
 .post h2 {
   font-size: 1.6rem;
   text-transform: normal;
-  margin: 20px 0;
+  margin-top: 20px;
+  margin-bottom: 20px;
 }
 
 h1, h2, h3, h4, h5 {
@@ -541,7 +542,15 @@ span.link-subtitle {
 }
 
 .article-end {
-  margin: 2rem 0;
+  margin-top: 2rem;
+  margin-bottom: 2rem;
+}
+
+.footer-links {
+  @media only screen and (max-width: 480px) {
+    font-size: 0.75rem;
+    column-gap: 0.25rem;
+  }
 }
 
 .article-wave {
