@@ -157,7 +157,7 @@
     zone.hidden = false;
   }
 
-  // Rien n'est demandé aux réseaux avant que le lecteur approche de la fin.
+  // Les réponses sont demandées environ trois écrans avant la fin, pour être prêtes à l'arrivée.
   var vue = new IntersectionObserver(function (entrees) {
     if (!entrees.some(function (e) { return e.isIntersecting; })) { return; }
     vue.disconnect();
@@ -166,7 +166,7 @@
     liens(zone.dataset.bluesky).forEach(function (l) { demandes.push(bluesky(l)); });
     // Si un réseau ne répond pas, l'autre s'affiche quand même.
     Promise.all(demandes.map(function (p) { return p.catch(function () { return []; }); })).then(function (l) { afficher([].concat.apply([], l)); });
-  }, { rootMargin: '600px' });
+  }, { rootMargin: '300% 0px' });
   vue.observe(repere);
 })();
 </script>
