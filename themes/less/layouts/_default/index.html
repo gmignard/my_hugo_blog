@@ -48,7 +48,13 @@
 
     <div class="scroll-reward">
       <p>Tu es allé jusqu'au bout. Merci de prendre le temps.</p>
-      <a href="/essentiels/">Découvrir mes essentiels →</a>
+      {{/* Dernier article publié, hors catégorie matos */}}
+      {{ $posts := where (where site.RegularPages "Type" "posts") ".Params.hidden" "!=" "true" }}
+      {{ $matos := where $posts ".Params.categories" "intersect" (slice "matos") }}
+      {{ range first 1 (sort ($posts | complement $matos) "Date" "desc") }}
+      <p><a href="{{ .RelPermalink }}">Dernier récit : {{ .Title }} →</a></p>
+      {{ end }}
+      <p><a href="/essentiels/">Mes essentiels →</a></p>
     </div>
   </div>
   <script>
