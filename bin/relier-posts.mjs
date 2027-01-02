@@ -14,7 +14,9 @@ const COMPTE_MASTODON = 'gregmignard';
 const COMPTE_BLUESKY = 'gregorymignard.com';
 
 async function json(url) {
-  const r = await fetch(url, { signal: AbortSignal.timeout(20000) });
+  // Une adresse différente à chaque passage, pour ne pas recevoir une ancienne liste gardée en cache.
+  const frais = `${url}&_=${Date.now()}`;
+  const r = await fetch(frais, { signal: AbortSignal.timeout(20000), headers: { 'Cache-Control': 'no-cache' } });
   if (!r.ok) throw new Error(`${r.status} sur ${new URL(url).host}`);
   return r.json();
 }
@@ -101,7 +103,7 @@ async function lancer() {
     try {
       const posts = await lire();
       const nouveaux = completer(donnees, reseau, posts, connus);
-      console.log(`${reseau} : ${posts.length} posts lus, ${nouveaux.length} à ajouter`);
+      console.log(`${reseau} : ${posts.length} posts lus, le dernier est ${posts[0]?.lien}, ${nouveaux.length} à ajouter`);
       ajouts.push(...nouveaux);
     } catch (e) {
       pannes += 1;
