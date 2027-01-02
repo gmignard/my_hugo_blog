@@ -1,8 +1,15 @@
 {{ define "main" }}
 {{ $allimages := slice }}
+{{/* Une image qui porte le même nom qu'un MP4 est son image d'affiche, pas une photo */}}
+{{ $posters := slice }}
+{{ range .Resources.ByType "video" }}
+  {{ $posters = $posters | append (replaceRE "\\.[^.]+$" "" .Name) }}
+{{ end }}
 {{/* Récupérer les images */}}
 {{ range sort (.Resources.ByType "image") "Name" "desc"}}
-  {{ $allimages = $allimages | append (dict "Image" . "IsVideo" false "VideoWidth" 0 "VideoHeight" 0) }}
+  {{ if not (in $posters (replaceRE "\\.[^.]+$" "" .Name)) }}
+    {{ $allimages = $allimages | append (dict "Image" . "IsVideo" false "VideoWidth" 0 "VideoHeight" 0) }}
+  {{ end }}
 {{ end }}
 {{/* Récupérer les vidéos avec détection du ratio par suffixe _WxH */}}
 {{ range sort (.Resources.ByType "video") "Name" "desc"}}
@@ -20,7 +27,7 @@
       {{ $videoHeight = int (index $parts 1) }}
     {{ end }}
   {{ end }}
-  {{ $allimages = $allimages | append (dict "Image" . "IsVideo" true "VideoWidth" $videoWidth "VideoHeight" $videoHeight) }}
+  {{ $allimages = $allimages | append (dict "Image" . "Poster" ($.Resources.GetMatch (printf "%s.jpg" (replaceRE "\\.[^.]+$" "" .Name))) "IsVideo" true "VideoWidth" $videoWidth "VideoHeight" $videoHeight) }}
 {{ end }}
 {{/* Trier le tout par nom */}}
 {{ $allimages = sort $allimages "Image.Name" "desc" }}
@@ -44,4 +51,22 @@
       <a href="/essentiels/">Découvrir mes essentiels →</a>
     </div>
   </div>
+  <script>
+  (function () {
+    if (!('IntersectionObserver' in window)) { return; }
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
+    var loops = document.querySelectorAll('.js-loop');
+    if (!loops.length) { return; }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        var v = e.target;
+        if (!e.isIntersecting) { v.pause(); return; }
+        if (!v.getAttribute('src')) { v.setAttribute('src', v.getAttribute('data-src')); }
+        var p = v.play();
+        if (p && p.catch) { p.catch(function () {}); }
+      });
+    }, { rootMargin: '200px' });
+    loops.forEach(function (v) { io.observe(v); });
+  })();
+  </script>
 {{ end }}
