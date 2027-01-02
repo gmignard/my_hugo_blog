@@ -8,6 +8,7 @@ categories:
 - journal
 tags: ["Bluesky", "réseaux sociaux", "nouvelle plateforme", "échanges simples", "photographie", "création", "surf marginal", "bodyboard", "bellyboard", "vélo", "photographie argentique", "photographie numérique", "inspiration"]
 description: "Découvrez pourquoi Bluesky rappelle les débuts simples et sains des réseaux sociaux. Échanges, passions et créativité dans un espace qui respire."
+mastodon: "https://mastodon.social/@gregmignard/113525843404529288"
 resources:
 - src: "cover.webp"
   name: "cover"

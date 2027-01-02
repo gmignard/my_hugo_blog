@@ -7,6 +7,8 @@ categories:
 - matos
 tags: ["Fuji X-E5", "Fuji X-H2S", "appareil photo compact", "backup boîtier", "Daily carry", "Fuji XF 27mm", "photographie documentaire", "appareil hybride Fuji", "système Fuji X", "boîtier de secours"]
 description: "Du X-H2S au X-E5 : pourquoi ajouter un second boîtier Fuji à son setup. Backup pro, daily carry compact et philosophie d'usage au quotidien."
+mastodon: "https://mastodon.social/@gregmignard/115921258554062946"
+bluesky: "https://bsky.app/profile/gregorymignard.com/post/3mcrg7oncfs2j"
 resources:
 - src: "cover.webp"
   name: "cover"

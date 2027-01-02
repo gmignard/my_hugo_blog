@@ -8,6 +8,7 @@ categories:
 - matos
 tags: ["Fuji", "Fujifilm", "X-T3", "X-T4", "X-T5", "X-H2S", "XA00", "X100V", "X100F", "Couleurs", "Couleurs Fuji"]
 description: "Voilà 4 ans que j’ai basculé sur du matériel Fuji et si celui-ci à évolué, je ne me vois pas changer de marque pour l’instant, je vous explique tout cela."
+bluesky: "https://bsky.app/profile/gregorymignard.com/post/3kizir67ppq2m"
 resources:
 - src: "cover.webp"
   name: "cover"

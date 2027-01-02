@@ -7,6 +7,7 @@ categories:
 - journal
 tags: ["Shazam", "Tournage", "Chouette Hulotte", "Merlin"]
 description: "Fatigué des réseaux sociaux, je me recentre sur la création et la nature. Lors d'un vol en montgolfière, j'ai redécouvert la passion familiale pour l'observation des oiseaux."
+mastodon: ["https://mastodon.social/@gregmignard/112557563690288742", "https://mastodon.social/@gregmignard/112613711093218800"]
 resources:
 - src: "cover.webp"
   name: "cover"

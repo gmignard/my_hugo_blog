@@ -10,6 +10,7 @@ categories:
 - analog
 tags: ["Photographie", "Argentique", "Analog", "Kodak", "Fuji", "Portra 400", "Portra", "Portra 800", "Pellicule"]
 description: "C’est officiel, la photographie argentique n’est plus du tout bon marché en 2024. Mais est-ce une raison pour arrêter ?"
+bluesky: "https://bsky.app/profile/gregorymignard.com/post/3kjsspsexl324"
 resources:
 - src: "cover.webp"
   name: "cover"

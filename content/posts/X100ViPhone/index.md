@@ -8,6 +8,7 @@ categories:
 - matos
 tags: ["Fuji X100V, X100V, iPhone, iPhone 15 Pro, Point & Shoot, Quotidien"]
 description: "J'ai troqué mon Fuji X100V pour un iPhone 15 Pro. Moins encombrant, toujours à portée de main, et des performances photo/vidéo qui ne cessent de me surprendre."
+mastodon: "https://mastodon.social/@gregmignard/113159111623984985"
 resources:
 - src: "cover.webp"
   name: "cover"

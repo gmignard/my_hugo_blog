@@ -8,6 +8,8 @@ categories:
 - journal
 tags: ["rétrospective", "2024", "Best nine", "bilan"]
 description: "Je me suis amusé à sélection une sorte de mon best-of photo de l’année avec quelques moments marquants de mon année 2024."
+mastodon: "https://mastodon.social/@gregmignard/113702330976767083"
+bluesky: "https://bsky.app/profile/gregorymignard.com/post/3ldxzdt344i2d"
 resources:
 - src: "cover.webp"
   name: "cover"
