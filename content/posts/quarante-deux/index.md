@@ -7,6 +7,8 @@ categories:
 - journal
 tags: ["anniversaire", "42 ans", "journal", "GR34", "Bretagne", "Finistère", "côte", "marche", "brume", "océan", "quotidien", "slow living"]
 description: "42 ans, l'esprit embrumé comme la météo. Une marche sur le GR34 avec ma chienne, des rochers glissants, deux bouées et la brume qui finit par se lever."
+mastodon: "https://mastodon.social/@gregmignard/116323918375604864"
+bluesky: "https://bsky.app/profile/gregorymignard.com/post/3mieadefflc2j"
 resources:
 - src: "cover.webp"
   name: "cover"

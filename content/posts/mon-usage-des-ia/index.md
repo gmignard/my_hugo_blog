@@ -7,6 +7,7 @@ categories:
 - journal
 tags: ["IA", "ChatGPT", "Adobe", "Firefly", "Lightroom", "Claude", "Final Cut Pro X", "Antidote"]
 description: "Apple annonce des OS avec IA. Je repense à une discussion avec Yannick et Fred sur Mastodon. Bien que peu utilisateur d'IA, j'ai quelques usages que je vais détailler."
+mastodon: "https://mastodon.social/@gregmignard/112593101151658871"
 resources:
 - src: "cover.webp"
   name: "cover"

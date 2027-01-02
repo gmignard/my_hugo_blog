@@ -7,6 +7,7 @@ categories:
 - journal
 tags: ["Perfection", "Quête", "Outils", "Choix", "Soft", "Matériel"]
 description: "La quête de la perfection peut empêcher d’apprécier ce qui est déjà satisfaisant. Parfois, vouloir trop bien faire conduit à des résultats décevants."
+mastodon: "https://mastodon.social/@gregmignard/112954429508484465"
 resources:
 - src: "cover.webp"
   name: "cover"

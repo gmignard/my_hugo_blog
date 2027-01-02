@@ -10,6 +10,8 @@ categories:
 - analog
 tags: ["Photographie", "Argentique", "Analog", "Kodak", "Ilford", "HP5+", "Portra 400", "Pellicule", "Noir et blanc", "Mamiya 645", "Nikon FM2", "Nikon F100", "Contax T2"]
 description: "En 2026, ma pratique argentique a évolué vers le noir et blanc, avec moins d'appareils et plus d'intention. Retour sur deux ans de changements."
+mastodon: "https://mastodon.social/@gregmignard/115960715442142159"
+bluesky: "https://bsky.app/profile/gregorymignard.com/post/3mdcwv5j7fk2d"
 resources:
 - src: "cover.webp"
   name: "cover"

@@ -8,6 +8,7 @@ categories:
 - journal
 tags: [""]
 description: ""
+bluesky: "https://bsky.app/profile/gregorymignard.com/post/3ke33ne6mo32b"
 resources:
 - src: "cover.webp"
   name: "cover"

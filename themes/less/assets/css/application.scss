@@ -584,6 +584,113 @@ span.link-subtitle {
   margin: 0;
 }
 
+/* Fin d'article : invitation et réponses Mastodon / Bluesky */
+.article-echange {
+  margin: 0 0 1.5rem;
+  font-family: var(--title-font);
+  font-size: 1.15rem;
+  line-height: 1.6;
+}
+
+.article-reponses {
+  margin: 0 0 2.5rem;
+
+  .article-reponses-liste {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .article-reponse {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    margin: 0 0 1rem;
+    padding: 0;
+
+    &::before {
+      content: none;
+    }
+  }
+
+  .article-reponse--suite {
+    margin-left: 2rem;
+  }
+
+  /* Sélecteur renforcé : sinon le style des liens d'article (.post a) écrase l'arrondi */
+  a.article-reponse-avatar:not(.nav-item) {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    flex: 0 0 44px;
+    height: 44px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--onyx);
+    color: #fff;
+    font-family: var(--title-font);
+    line-height: 44px;
+    text-align: center;
+    text-decoration: none;
+    border: 0;
+    transition: opacity 0.2s ease;
+
+    &:hover {
+      background: var(--onyx);
+      opacity: 0.8;
+    }
+
+    img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 44px;
+      height: 44px;
+      max-width: none;
+      margin: 0;
+      object-fit: cover;
+    }
+  }
+
+  .article-reponse-bulle {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0.85rem 1.1rem 1rem;
+    border-radius: 4px 18px 18px 18px;
+    background: rgba(255, 255, 255, 0.45);
+  }
+
+  .article-reponse-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.6rem;
+    margin: 0 0 0.25rem;
+    line-height: 1.5;
+
+    a:not(.nav-item) {
+      border-bottom: 0;
+      text-decoration: none;
+    }
+
+    .article-reponse-nom {
+      font-weight: 500;
+    }
+
+    .article-reponse-date {
+      font-size: 0.75rem;
+      opacity: 0.65;
+    }
+  }
+
+  .article-reponse-texte {
+    margin: 0;
+    line-height: 1.65;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+}
+
 /* Easter egg - scroll reward */
 .scroll-reward {
   text-align: center;

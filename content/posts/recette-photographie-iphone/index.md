@@ -7,6 +7,7 @@ categories:
 - matos
 tags: ["iPhone", "Apple", "Smartphone", "iPhone 15", "iPhone 15 Pro", "Photo", "Photographie"]
 description: "L’iPhone est devenu un véritable appareil photo, celui que l’on a quasiment toujours avec soi. Voici ma recette pour faire des images avec."
+bluesky: "https://bsky.app/profile/gregorymignard.com/post/3kdj7mu4yiz2e"
 resources:
 - src: "cover.webp"
   name: "cover"

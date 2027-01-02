@@ -1,0 +1,169 @@
+{{/*
+  Fin d'article : une invitation à échanger, puis les réponses reçues.
+
+  Dans l'en-tête de l'article, coller les liens des posts qui l'annoncent :
+    mastodon: "https://mastodon.social/@gregmignard/123"
+    bluesky: "https://bsky.app/profile/gregorymignard.com/post/abc"
+    instagram: "https://www.instagram.com/p/abc/"
+  Tous facultatifs. Sans lien, la phrase renvoie vers le profil.
+
+  Les réponses Mastodon et Bluesky s'affichent seulement s'il y en a.
+  Instagram ne permet pas de les lire sans compte ni jeton.
+
+  Article partagé plusieurs fois : mettre une liste, le lien principal en premier.
+    bluesky: ["https://...", "https://..."]
+
+  Pour masquer une réponse, ajouter son lien :
+    reponses_masquees: ["https://..."]
+*/}}
+{{ $sujet := replace (urlquery .Title) "+" "%20" }}
+{{ $mail := printf "mailto:hello@gregorymignard.com?subject=%s" $sujet }}
+{{/* Le post de l'article s'il est renseigné, sinon le profil */}}
+{{ $postsMastodon := slice | append (.Params.mastodon | default slice) }}
+{{ $postsBluesky := slice | append (.Params.bluesky | default slice) }}
+{{ $mastodon := index $postsMastodon 0 | default "https://mastodon.social/@gregmignard" }}
+{{ $bluesky := index $postsBluesky 0 | default "https://bsky.app/profile/gregorymignard.com" }}
+{{ $instagram := .Params.instagram | default "https://www.instagram.com/gregmignard/" }}
+<p class="article-echange">
+  On continue la discussion&#8239;? Je suis sur
+  <a href="{{ $mastodon }}" target="_blank" rel="noopener">Mastodon</a>,
+  <a href="{{ $bluesky }}" target="_blank" rel="noopener">Bluesky</a> et
+  <a href="{{ $instagram }}" target="_blank" rel="noopener">Instagram</a>,
+  ou <a href="{{ $mail | safeURL }}">par e-mail</a> si vous préférez.
+</p>
+{{ if or $postsMastodon $postsBluesky }}
+<section class="article-reponses" aria-label="Réponses reçues" hidden
+  {{ with $postsMastodon }}data-mastodon="{{ delimit . " " }}"{{ end }}
+  {{ with $postsBluesky }}data-bluesky="{{ delimit . " " }}"{{ end }}
+  {{ with .Params.reponses_masquees }}data-masquees="{{ delimit . " " }}"{{ end }}>
+  <ul class="article-reponses-liste"></ul>
+</section>
+<script>
+(function () {
+  var zone = document.querySelector('.article-reponses');
+  var repere = document.querySelector('.article-echange');
+  if (!zone || !repere || !window.fetch || !('IntersectionObserver' in window)) { return; }
+  function liens(v) { return (v || '').split(' ').filter(Boolean); }
+  var masquees = liens(zone.dataset.masquees);
+
+  function json(url) {
+    return fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer' }).then(function (r) {
+      if (!r.ok) { throw new Error(r.status); }
+      return r.json();
+    });
+  }
+
+  // Le HTML reçu est converti en texte brut, jamais inséré tel quel dans la page.
+  function texte(html) {
+    var d = new DOMParser().parseFromString(html.replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>\s*<p>/gi, '\n\n'), 'text/html');
+    return d.body.textContent.replace(/^(\s*@[\w.@-]+)+\s*/, '').trim();
+  }
+
+  // Retire les emojis propres à une instance, comme :cafe:
+  function nom(n) { return (n || '').replace(/:\w+:/g, '').trim(); }
+
+  function mastodon(lien) {
+    var u = new URL(lien), id = u.pathname.split('/').filter(Boolean).pop();
+    return json(u.origin + '/api/v1/statuses/' + id + '/context').then(function (c) {
+      return c.descendants.map(function (s) {
+        return { id: s.id, parent: s.in_reply_to_id === id ? null : s.in_reply_to_id, nom: nom(s.account.display_name) || s.account.username, moi: u.pathname.split('/')[1] === '@' + s.account.acct, profil: s.account.url, avatar: s.account.avatar_static, reseau: 'Mastodon', date: s.created_at, lien: s.url, texte: texte(s.spoiler_text || s.content) };
+      });
+    });
+  }
+
+  function bluesky(lien) {
+    var m = lien.match(/profile\/([^/]+)\/post\/([^/?#]+)/);
+    if (!m) { return Promise.resolve([]); }
+    var uri = 'at://' + m[1] + '/app.bsky.feed.post/' + m[2];
+    return json('https://public.api.bsky.app/xrpc/app.bsky.feed.getPostThread?depth=10&uri=' + encodeURIComponent(uri)).then(function (r) {
+      var gate = r.thread.threadgate && r.thread.threadgate.record;
+      var cachees = (gate && gate.hiddenReplies) || [], liste = [];
+      (function parcourir(reponses, parent) {
+        (reponses || []).forEach(function (n) {
+          var p = n.post;
+          if (!p || !p.record || cachees.indexOf(p.uri) !== -1) { return; }
+          // Un compte sans adresse valide reste joignable par son identifiant.
+          var profil = 'https://bsky.app/profile/' + (p.author.handle === 'handle.invalid' ? p.author.did : p.author.handle);
+          // Respecte les comptes qui refusent d'être affichés hors connexion.
+          var prive = (p.author.labels || []).some(function (l) { return l.val === '!no-unauthenticated'; });
+          if (!prive) {
+            liste.push({ id: p.uri, parent: parent, moi: p.author.handle === m[1], profil: profil, avatar: p.author.avatar, nom: p.author.displayName || (p.author.handle === 'handle.invalid' ? 'Compte Bluesky' : p.author.handle), reseau: 'Bluesky', date: p.record.createdAt, lien: profil + '/post/' + p.uri.split('/').pop(), texte: (p.record.text || '').trim() });
+          }
+          parcourir(n.replies, p.uri);
+        });
+      })(r.thread.replies, null);
+      return liste;
+    });
+  }
+
+  function el(nom, classe, contenu) {
+    var e = document.createElement(nom);
+    if (classe) { e.className = classe; }
+    if (contenu) { e.textContent = contenu; }
+    return e;
+  }
+
+  function externe(a, adresse) {
+    if (/^https:\/\//.test(adresse || '')) { a.href = adresse; a.target = '_blank'; a.rel = 'nofollow noopener'; }
+    return a;
+  }
+
+  function avatar(r) {
+    var rond = externe(el('a', 'article-reponse-avatar', r.nom.charAt(0).toUpperCase()), r.profil);
+    // Le nom porte déjà le même lien pour les lecteurs d'écran et le clavier.
+    rond.setAttribute('aria-hidden', 'true');
+    rond.tabIndex = -1;
+    if (/^https:\/\//.test(r.avatar || '')) {
+      var img = el('img');
+      img.alt = ''; img.width = 44; img.height = 44; img.referrerPolicy = 'no-referrer';
+      // L'initiale reste visible si l'image ne charge pas.
+      img.onerror = function () { img.remove(); };
+      img.src = r.avatar;
+      rond.appendChild(img);
+    }
+    return rond;
+  }
+
+  function ligne(r, suite) {
+    var li = el('li', 'article-reponse' + (suite ? ' article-reponse--suite' : ''));
+    var bulle = el('div', 'article-reponse-bulle'), meta = el('p', 'article-reponse-meta');
+    meta.appendChild(externe(el('a', 'article-reponse-nom', r.nom), r.profil));
+    var a = el('a', 'article-reponse-date', new Date(r.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) + ' sur ' + r.reseau);
+    meta.appendChild(externe(a, r.lien));
+    bulle.appendChild(meta);
+    bulle.appendChild(el('p', 'article-reponse-texte', r.texte));
+    li.appendChild(avatar(r));
+    li.appendChild(bulle);
+    return li;
+  }
+
+  function afficher(reponses) {
+    reponses = reponses.filter(function (r) { return r.texte && /^https:\/\//.test(r.lien || '') && masquees.indexOf(r.lien) === -1; });
+    // Rien si personne d'autre que l'auteur n'a écrit.
+    if (!reponses.some(function (r) { return !r.moi; })) { return; }
+    reponses.sort(function (a, b) { return new Date(a.date) - new Date(b.date); });
+    var ids = reponses.map(function (r) { return r.id; }), liste = zone.querySelector('ul');
+    // Chaque message est suivi de ses réponses.
+    (function poser(groupe, suite) {
+      groupe.forEach(function (r) {
+        liste.appendChild(ligne(r, suite));
+        poser(reponses.filter(function (x) { return x.parent === r.id; }), true);
+      });
+    })(reponses.filter(function (r) { return !r.parent || ids.indexOf(r.parent) === -1; }), false);
+    zone.hidden = false;
+  }
+
+  // Rien n'est demandé aux réseaux avant que le lecteur approche de la fin.
+  var vue = new IntersectionObserver(function (entrees) {
+    if (!entrees.some(function (e) { return e.isIntersecting; })) { return; }
+    vue.disconnect();
+    var demandes = [];
+    liens(zone.dataset.mastodon).forEach(function (l) { demandes.push(mastodon(l)); });
+    liens(zone.dataset.bluesky).forEach(function (l) { demandes.push(bluesky(l)); });
+    // Si un réseau ne répond pas, l'autre s'affiche quand même.
+    Promise.all(demandes.map(function (p) { return p.catch(function () { return []; }); })).then(function (l) { afficher([].concat.apply([], l)); });
+  }, { rootMargin: '600px' });
+  vue.observe(repere);
+})();
+</script>
+{{ end }}

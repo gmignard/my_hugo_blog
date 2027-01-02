@@ -9,6 +9,8 @@ categories:
 - analog
 tags: ["Contax", "Contax T2", "T2", "Analog", "Photographie", "Photographie", "Point and Shoot", "Point & Shoot", "Argentique", "Matériel"]
 description: "Après avoir dit que je n’achèterais jamais de Contax, me voici avec un Contax T2 entre les mains. Voici mon avis."
+mastodon: "https://mastodon.social/@gregmignard/113786720683641572"
+bluesky: "https://bsky.app/profile/gregorymignard.com/post/3lf5inqboe22x"
 resources:
 - src: "cover.webp"
   name: "cover"

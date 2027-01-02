@@ -9,6 +9,8 @@ categories:
 - journal
 tags: ["vélo restauré", "vélo d’aventure", "bikepacking", "sentiers de vélo", "vélo 26 pouces", "plaisir de rouler", "vieux VTT", "vélo vintage", "évasion à vélo", "liberté à vélo", "vélo de caractère", "restauration de vélo", "vélo et nature", "pédaler pour le plaisir", "vélo et souvenirs d’enfance", "boulangerie à vélo", "ATB"]
 description: "Un hommage à mon vieux vélo restauré, symbole de liberté, d’aventure simple et de plaisir pur. Un compagnon de route pour des escapades sans performance."
+mastodon: "https://mastodon.social/@gregmignard/114357945629573470"
+bluesky: "https://bsky.app/profile/gregorymignard.com/post/3ln366zyfxc2z"
 resources:
 - src: "cover.webp"
   name: "cover"

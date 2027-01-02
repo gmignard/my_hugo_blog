@@ -8,6 +8,8 @@ categories:
 - aventures
 tags: ["Meneham", "Kerlouan", "Retraite", "Lenteur", "GR34", "Bloc", "Escalade", "Surf", "Bretagne", "Mindful Journey"]
 description: "Récit de quatre jours passés à Meneham avec Jeremy. Une retraite entre surf, marche sur le GR34, escalade de bloc et l'art de ne rien faire."
+mastodon: "https://mastodon.social/@gregmignard/116449058446056430"
+bluesky: "https://bsky.app/profile/gregorymignard.com/post/3mk3su7oxp22v"
 resources:
 - src: "cover.webp"
   name: "cover"

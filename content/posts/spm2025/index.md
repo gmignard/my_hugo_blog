@@ -9,6 +9,8 @@ categories:
 - productions
 tags: ["Saint-Pierre-et-Miquelon", "voyage", "tournage", "documentaire", "Captain Yvon Studio", "île", "Miquelon", "Langlade", "archipel", "nature", "aventure", "carnet de voyage", "réalisateur", "photographe", "authenticité", "isolement"]
 description: "Retour à Saint-Pierre-et-Miquelon en mars 2025, en plein hiver. Tournage sous la neige, eau à -2°C, lièvre arctique et crêpes dans un tipi. Un territoire suspendu entre deux mondes."
+mastodon: "https://mastodon.social/@gregmignard/116477002856472452"
+bluesky: "https://bsky.app/profile/gregorymignard.com/post/3mki7rfylz222"
 resources:
 - src: "cover.webp"
   name: "cover"

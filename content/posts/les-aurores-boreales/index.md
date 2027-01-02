@@ -8,6 +8,7 @@ categories:
 - journal
 tags: ["Journal", "Réflexions", "Matériel", "Réseaux sociaux"]
 description: "États d’âme et réflexions du moment"
+mastodon: "https://mastodon.social/@gregmignard/112428183810229128"
 resources:
 - src: "cover.webp"
   name: "cover"

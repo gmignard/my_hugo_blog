@@ -7,6 +7,8 @@ categories:
 - journal
 tags: ["Imoca", "Voile", "Course au large", "Vendée Globe", "Jean Le Cam", "Eric Bellion", "Aventure", "Tournage"]
 description: "Rêve d’enfant réalisé : embarquer sur un Imoca, remonter le chenal des Sables d’Olonne pour le départ du Vendée Globe et filmer ce moment unique en immersion."
+mastodon: "https://mastodon.social/@gregmignard/113509217562484339"
+bluesky: "https://bsky.app/profile/gregorymignard.com/post/3lbanea2uks2a"
 resources:
 - src: "cover.webp"
   name: "cover"

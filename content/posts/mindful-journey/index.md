@@ -8,6 +8,8 @@ categories:
 - aventures
 tags: ["Routine", "Voyage", "Retraite", "Créativité", "Se ressourcer", "Van", "Surf", "Argentique"]
 description: "Ma routine, entre amour et appréhension, me déroute loin de l'ordinaire. L'inattendu m'effraie, mais c'est l'essence même de cette aventure : partir pour affronter mes pensées, apprendre sur moi-même."
+mastodon: "https://mastodon.social/@gregmignard/113624772928946150"
+bluesky: ["https://bsky.app/profile/gregorymignard.com/post/3kjksl5vmpa27", "https://bsky.app/profile/gregorymignard.com/post/3lcvlhddg4k25"]
 resources:
 - src: "cover.webp"
   name: "cover"
