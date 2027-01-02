@@ -632,6 +632,8 @@ span.link-subtitle {
     font-family: var(--title-font);
     line-height: 44px;
     text-align: center;
+    text-decoration: none;
+    border: 0;
 
     img {
       position: absolute;
@@ -661,7 +663,11 @@ span.link-subtitle {
     margin: 0 0 0.25rem;
     line-height: 1.5;
 
-    a {
+    .article-reponse-nom {
+      font-weight: 500;
+    }
+
+    .article-reponse-date {
       font-size: 0.75rem;
       opacity: 0.65;
     }
