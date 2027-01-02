@@ -30,6 +30,8 @@
 <section class="work-projects mx-8 md:mx-auto" style="max-width: 1100px;">
   {{ range .Params.projects }}
     {{ $project := . }}
+    {{/* Nouvel onglet uniquement pour les liens externes, un lien interne commence par / */}}
+    {{ $external := hasPrefix .link_url "http" }}
     {{ $classes := "work-project--full" }}
     {{ if eq .variant "left" }}{{ $classes = "work-project--split work-project--left" }}{{ end }}
     {{ if eq .variant "right" }}{{ $classes = "work-project--split work-project--right" }}{{ end }}
@@ -37,7 +39,7 @@
       <div class="work-project-media">
         {{ with $page.Resources.GetMatch .image }}
           {{ if $project.link_url }}
-            <a href="{{ $project.link_url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ $project.title }}"><img src="{{ .RelPermalink }}" alt="{{ $project.alt }}" loading="lazy"></a>
+            <a href="{{ $project.link_url }}"{{ if $external }} target="_blank" rel="noopener noreferrer"{{ end }} aria-label="{{ $project.title }}"><img src="{{ .RelPermalink }}" alt="{{ $project.alt }}" loading="lazy"></a>
           {{ else }}
             <img src="{{ .RelPermalink }}" alt="{{ $project.alt }}" loading="lazy">
           {{ end }}
@@ -48,7 +50,7 @@
         <p class="work-project-desc">{{ .description }}</p>
         <p class="work-project-meta">{{ .context }}</p>
         {{ with .link_url }}
-          <p class="work-project-link"><a href="{{ . }}" target="_blank" rel="noopener noreferrer">{{ $project.link_label }}</a></p>
+          <p class="work-project-link"><a href="{{ . }}"{{ if $external }} target="_blank" rel="noopener noreferrer"{{ end }}>{{ $project.link_label }}</a></p>
         {{ end }}
       </div>
     </article>

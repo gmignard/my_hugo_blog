@@ -10,12 +10,13 @@
 {{ if and $src (gt $ratio 0.0) }}
   <div style="padding-bottom: {{ $ratio }}%" class="relative box-border block">
     <video
-      autoplay
       loop
       muted
       playsinline
-      class="absolute top-0 left-0 w-full h-full object-cover"
-      src="{{ $src.RelPermalink }}">
+      preload="none"
+      {{ with .Poster }}{{ $w := cond (gt .Width 800) 800 .Width }}poster="{{ (.Resize (printf "%dx webp q80" $w)).RelPermalink }}"{{ end }}
+      class="js-loop absolute top-0 left-0 w-full h-full object-cover"
+      data-src="{{ $src.RelPermalink }}">
     </video>
   </div>
 {{ end }}
