@@ -9,6 +9,8 @@ categories:
 - matos
 tags: ["Papeterie", "Stylo plume", "Carnet", "Louise Carmen", "Rhodia", "Midori MD", "Kaweco", "Écriture", "Consommation consciente", "Minimalisme"]
 description: "Pourquoi choisir un carnet ou un stylo plume vire chez moi à l'enquête. Une quête du papier parfait qui finit sur un bloc Oxford, et une leçon plus large sur mes choix."
+mastodon: "https://mastodon.social/@gregmignard/117251316301178938"
+bluesky: "https://bsky.app/profile/gregorymignard.com/post/3mva3hhsgql2j"
 resources:
 - src: "cover.webp"
   name: "cover"

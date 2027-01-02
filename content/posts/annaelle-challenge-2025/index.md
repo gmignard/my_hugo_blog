@@ -8,6 +8,8 @@ categories:
 - aventures
 tags: ["Annaëlle Challenge", "Bodyboard", "Surf", "Finistère nord", "Rosservo", "Bretagne", "Tournage"]
 description: "Récit de deux jours sur l’île de Rosservo, au large du Finistère nord, pour la neuvième et dernière édition de l’Annaëlle Challenge, en novembre 2025."
+mastodon: "https://mastodon.social/@gregmignard/117597194754915395"
+bluesky: "https://bsky.app/profile/gregorymignard.com/post/3mzzoos44kd2f"
 resources:
 - src: "cover.webp"
   name: "cover"
