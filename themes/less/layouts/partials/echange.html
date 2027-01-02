@@ -1,5 +1,5 @@
 {{/*
-  Fin d'article : les réponses reçues, puis une invitation à échanger.
+  Fin d'article : une invitation à échanger, puis les réponses reçues.
 
   Dans l'en-tête de l'article, coller les liens des posts qui l'annoncent :
     mastodon: "https://mastodon.social/@gregmignard/123"
@@ -24,15 +24,6 @@
 {{ $mastodon := index $postsMastodon 0 | default "https://mastodon.social/@gregmignard" }}
 {{ $bluesky := index $postsBluesky 0 | default "https://bsky.app/profile/gregorymignard.com" }}
 {{ $instagram := .Params.instagram | default "https://www.instagram.com/gregmignard/" }}
-{{ if or $postsMastodon $postsBluesky }}
-<section class="article-reponses" hidden
-  {{ with $postsMastodon }}data-mastodon="{{ delimit . " " }}"{{ end }}
-  {{ with $postsBluesky }}data-bluesky="{{ delimit . " " }}"{{ end }}
-  {{ with .Params.reponses_masquees }}data-masquees="{{ delimit . " " }}"{{ end }}>
-  <h2 class="article-reponses-titre">Échos de lecture</h2>
-  <ul class="article-reponses-liste"></ul>
-</section>
-{{ end }}
 <p class="article-echange">
   On continue la discussion&#8239;? Je suis sur
   <a href="{{ $mastodon }}" target="_blank" rel="noopener">Mastodon</a>,
@@ -41,6 +32,12 @@
   ou <a href="{{ $mail | safeURL }}">par e-mail</a> si vous préférez.
 </p>
 {{ if or $postsMastodon $postsBluesky }}
+<section class="article-reponses" aria-label="Réponses reçues" hidden
+  {{ with $postsMastodon }}data-mastodon="{{ delimit . " " }}"{{ end }}
+  {{ with $postsBluesky }}data-bluesky="{{ delimit . " " }}"{{ end }}
+  {{ with .Params.reponses_masquees }}data-masquees="{{ delimit . " " }}"{{ end }}>
+  <ul class="article-reponses-liste"></ul>
+</section>
 <script>
 (function () {
   var zone = document.querySelector('.article-reponses');
