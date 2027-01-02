@@ -584,6 +584,52 @@ span.link-subtitle {
   margin: 0;
 }
 
+/* Fin d'article : invitation et réponses Mastodon / Bluesky */
+.article-echange {
+  margin: 0 0 1.5rem;
+}
+
+.article-reponses {
+  margin: 0 0 2.5rem;
+  font-family: var(--sans-serif-font);
+
+  .article-reponses-titre {
+    font-family: var(--sans-serif-font);
+    font-size: 0.8rem;
+    font-weight: normal;
+    opacity: 0.6;
+    margin: 0 0 1rem;
+  }
+
+  .article-reponses-liste {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .article-reponse {
+    margin: 0 0 1.25rem;
+    padding: 0 0 0 1rem;
+    border-left: 1px solid rgba(50, 50, 50, 0.25);
+
+    &::before {
+      content: none;
+    }
+  }
+
+  .article-reponse-meta {
+    font-size: 0.8rem;
+    margin: 0;
+  }
+
+  .article-reponse-texte {
+    font-size: 0.95rem;
+    margin: 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+}
+
 /* Easter egg - scroll reward */
 .scroll-reward {
   text-align: center;

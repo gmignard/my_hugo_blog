@@ -1,0 +1,126 @@
+{{/*
+  Fin d'article : une invitation à échanger, puis les réponses reçues.
+
+  Dans l'en-tête de l'article, coller les liens des posts qui l'annoncent :
+    mastodon: "https://mastodon.social/@gregmignard/123"
+    bluesky: "https://bsky.app/profile/gregorymignard.com/post/abc"
+    instagram: "https://www.instagram.com/p/abc/"
+  Tous facultatifs. Un réseau sans lien n'est pas cité, l'e-mail l'est toujours.
+
+  Les réponses Mastodon et Bluesky s'affichent seulement s'il y en a.
+  Instagram ne permet pas de les lire sans compte ni jeton.
+
+  Pour masquer une réponse, ajouter son lien :
+    reponses_masquees: ["https://..."]
+*/}}
+{{ $sujet := replace (urlquery .Title) "+" "%20" }}
+{{ $mail := printf "mailto:hello@gregorymignard.com?subject=%s" $sujet }}
+{{ $reseaux := slice }}
+{{ with .Params.mastodon }}{{ $reseaux = $reseaux | append (printf `<a href="%s">Mastodon</a>` .) }}{{ end }}
+{{ with .Params.bluesky }}{{ $reseaux = $reseaux | append (printf `<a href="%s">Bluesky</a>` .) }}{{ end }}
+{{ with .Params.instagram }}{{ $reseaux = $reseaux | append (printf `<a href="%s">Instagram</a>` .) }}{{ end }}
+<p class="article-echange">
+  On continue la discussion&#8239;?
+  {{ if $reseaux }}Je suis sur {{ delimit $reseaux ", " " et " | safeHTML }}, ou <a href="{{ $mail | safeURL }}">par e-mail</a> si vous préférez.
+  {{ else }}Écrivez-moi <a href="{{ $mail | safeURL }}">par e-mail</a>.{{ end }}
+</p>
+{{ if or .Params.mastodon .Params.bluesky }}
+<section class="article-reponses" hidden
+  {{ with .Params.mastodon }}data-mastodon="{{ . }}"{{ end }}
+  {{ with .Params.bluesky }}data-bluesky="{{ . }}"{{ end }}
+  {{ with .Params.reponses_masquees }}data-masquees="{{ delimit . " " }}"{{ end }}>
+  <h2 class="article-reponses-titre">Vos réponses</h2>
+  <ul class="article-reponses-liste"></ul>
+</section>
+<script>
+(function () {
+  var zone = document.querySelector('.article-reponses');
+  var repere = document.querySelector('.article-echange');
+  if (!zone || !repere || !window.fetch || !('IntersectionObserver' in window)) { return; }
+  var masquees = (zone.dataset.masquees || '').split(' ').filter(Boolean);
+
+  function json(url) {
+    return fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer' }).then(function (r) {
+      if (!r.ok) { throw new Error(r.status); }
+      return r.json();
+    });
+  }
+
+  // Le HTML reçu est converti en texte brut, jamais inséré tel quel dans la page.
+  function texte(html) {
+    var d = new DOMParser().parseFromString(html.replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>\s*<p>/gi, '\n\n'), 'text/html');
+    return d.body.textContent.replace(/^(\s*@[\w.@-]+)+\s*/, '').trim();
+  }
+
+  function mastodon(lien) {
+    var u = new URL(lien), id = u.pathname.split('/').filter(Boolean).pop();
+    return json(u.origin + '/api/v1/statuses/' + id + '/context').then(function (c) {
+      return c.descendants.map(function (s) {
+        return { nom: s.account.display_name || s.account.username, reseau: 'Mastodon', date: s.created_at, lien: s.url, texte: texte(s.spoiler_text || s.content) };
+      });
+    });
+  }
+
+  function bluesky(lien) {
+    var m = lien.match(/profile\/([^/]+)\/post\/([^/?#]+)/);
+    if (!m) { return Promise.resolve([]); }
+    var uri = 'at://' + m[1] + '/app.bsky.feed.post/' + m[2];
+    return json('https://public.api.bsky.app/xrpc/app.bsky.feed.getPostThread?depth=10&uri=' + encodeURIComponent(uri)).then(function (r) {
+      var gate = r.thread.threadgate && r.thread.threadgate.record;
+      var cachees = (gate && gate.hiddenReplies) || [], liste = [];
+      (function parcourir(reponses) {
+        (reponses || []).forEach(function (n) {
+          var p = n.post;
+          if (!p || !p.record || cachees.indexOf(p.uri) !== -1) { return; }
+          // Respecte les comptes qui refusent d'être affichés hors connexion.
+          var prive = (p.author.labels || []).some(function (l) { return l.val === '!no-unauthenticated'; });
+          if (!prive) {
+            liste.push({ nom: p.author.displayName || p.author.handle, reseau: 'Bluesky', date: p.record.createdAt, lien: 'https://bsky.app/profile/' + p.author.handle + '/post/' + p.uri.split('/').pop(), texte: (p.record.text || '').trim() });
+          }
+          parcourir(n.replies);
+        });
+      })(r.thread.replies);
+      return liste;
+    });
+  }
+
+  function el(nom, classe, contenu) {
+    var e = document.createElement(nom);
+    if (classe) { e.className = classe; }
+    if (contenu) { e.textContent = contenu; }
+    return e;
+  }
+
+  function afficher(reponses) {
+    reponses = reponses.filter(function (r) { return r.texte && /^https:\/\//.test(r.lien || '') && masquees.indexOf(r.lien) === -1; });
+    if (!reponses.length) { return; }
+    reponses.sort(function (a, b) { return new Date(a.date) - new Date(b.date); });
+    var liste = zone.querySelector('ul');
+    reponses.forEach(function (r) {
+      var li = el('li', 'article-reponse'), meta = el('p', 'article-reponse-meta');
+      meta.appendChild(el('strong', '', r.nom));
+      meta.appendChild(document.createTextNode(' · '));
+      var a = el('a', '', new Date(r.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) + ', ' + r.reseau);
+      a.href = r.lien; a.rel = 'nofollow noopener';
+      meta.appendChild(a);
+      li.appendChild(meta);
+      li.appendChild(el('p', 'article-reponse-texte', r.texte));
+      liste.appendChild(li);
+    });
+    zone.hidden = false;
+  }
+
+  // Rien n'est demandé aux réseaux avant que le lecteur approche de la fin.
+  var vue = new IntersectionObserver(function (entrees) {
+    if (!entrees.some(function (e) { return e.isIntersecting; })) { return; }
+    vue.disconnect();
+    var demandes = [];
+    if (zone.dataset.mastodon) { demandes.push(mastodon(zone.dataset.mastodon)); }
+    if (zone.dataset.bluesky) { demandes.push(bluesky(zone.dataset.bluesky)); }
+    // Si un réseau ne répond pas, l'autre s'affiche quand même.
+    Promise.all(demandes.map(function (p) { return p.catch(function () { return []; }); })).then(function (l) { afficher([].concat.apply([], l)); });
+  }, { rootMargin: '600px' });
+  vue.observe(repere);
+})();
+</script>
+{{ end }}
