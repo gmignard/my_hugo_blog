@@ -5,7 +5,7 @@
     mastodon: "https://mastodon.social/@gregmignard/123"
     bluesky: "https://bsky.app/profile/gregorymignard.com/post/abc"
     instagram: "https://www.instagram.com/p/abc/"
-  Tous facultatifs. Un réseau sans lien n'est pas cité, l'e-mail l'est toujours.
+  Tous facultatifs. Sans lien, la phrase renvoie vers le profil.
 
   Les réponses Mastodon et Bluesky s'affichent seulement s'il y en a.
   Instagram ne permet pas de les lire sans compte ni jeton.
@@ -15,21 +15,23 @@
 */}}
 {{ $sujet := replace (urlquery .Title) "+" "%20" }}
 {{ $mail := printf "mailto:hello@gregorymignard.com?subject=%s" $sujet }}
-{{ $reseaux := slice }}
-{{ with .Params.mastodon }}{{ $reseaux = $reseaux | append (printf `<a href="%s">Mastodon</a>` .) }}{{ end }}
-{{ with .Params.bluesky }}{{ $reseaux = $reseaux | append (printf `<a href="%s">Bluesky</a>` .) }}{{ end }}
-{{ with .Params.instagram }}{{ $reseaux = $reseaux | append (printf `<a href="%s">Instagram</a>` .) }}{{ end }}
+{{/* Le post de l'article s'il est renseigné, sinon le profil */}}
+{{ $mastodon := .Params.mastodon | default "https://mastodon.social/@gregmignard" }}
+{{ $bluesky := .Params.bluesky | default "https://bsky.app/profile/gregorymignard.com" }}
+{{ $instagram := .Params.instagram | default "https://www.instagram.com/gregmignard/" }}
 <p class="article-echange">
-  On continue la discussion&#8239;?
-  {{ if $reseaux }}Je suis sur {{ delimit $reseaux ", " " et " | safeHTML }}, ou <a href="{{ $mail | safeURL }}">par e-mail</a> si vous préférez.
-  {{ else }}Écrivez-moi <a href="{{ $mail | safeURL }}">par e-mail</a>.{{ end }}
+  On continue la discussion&#8239;? Je suis sur
+  <a href="{{ $mastodon }}" target="_blank" rel="noopener">Mastodon</a>,
+  <a href="{{ $bluesky }}" target="_blank" rel="noopener">Bluesky</a> et
+  <a href="{{ $instagram }}" target="_blank" rel="noopener">Instagram</a>,
+  ou <a href="{{ $mail | safeURL }}">par e-mail</a> si vous préférez.
 </p>
 {{ if or .Params.mastodon .Params.bluesky }}
 <section class="article-reponses" hidden
   {{ with .Params.mastodon }}data-mastodon="{{ . }}"{{ end }}
   {{ with .Params.bluesky }}data-bluesky="{{ . }}"{{ end }}
   {{ with .Params.reponses_masquees }}data-masquees="{{ delimit . " " }}"{{ end }}>
-  <h2 class="article-reponses-titre">Vos réponses</h2>
+  <h2 class="article-reponses-titre">La discussion</h2>
   <ul class="article-reponses-liste"></ul>
 </section>
 <script>
@@ -52,11 +54,14 @@
     return d.body.textContent.replace(/^(\s*@[\w.@-]+)+\s*/, '').trim();
   }
 
+  // Retire les emojis propres à une instance, comme :cafe:
+  function nom(n) { return (n || '').replace(/:\w+:/g, '').trim(); }
+
   function mastodon(lien) {
     var u = new URL(lien), id = u.pathname.split('/').filter(Boolean).pop();
     return json(u.origin + '/api/v1/statuses/' + id + '/context').then(function (c) {
       return c.descendants.map(function (s) {
-        return { nom: s.account.display_name || s.account.username, reseau: 'Mastodon', date: s.created_at, lien: s.url, texte: texte(s.spoiler_text || s.content) };
+        return { id: s.id, parent: s.in_reply_to_id === id ? null : s.in_reply_to_id, nom: nom(s.account.display_name) || s.account.username, avatar: s.account.avatar_static, reseau: 'Mastodon', date: s.created_at, lien: s.url, texte: texte(s.spoiler_text || s.content) };
       });
     });
   }
@@ -68,18 +73,18 @@
     return json('https://public.api.bsky.app/xrpc/app.bsky.feed.getPostThread?depth=10&uri=' + encodeURIComponent(uri)).then(function (r) {
       var gate = r.thread.threadgate && r.thread.threadgate.record;
       var cachees = (gate && gate.hiddenReplies) || [], liste = [];
-      (function parcourir(reponses) {
+      (function parcourir(reponses, parent) {
         (reponses || []).forEach(function (n) {
           var p = n.post;
           if (!p || !p.record || cachees.indexOf(p.uri) !== -1) { return; }
           // Respecte les comptes qui refusent d'être affichés hors connexion.
           var prive = (p.author.labels || []).some(function (l) { return l.val === '!no-unauthenticated'; });
           if (!prive) {
-            liste.push({ nom: p.author.displayName || p.author.handle, reseau: 'Bluesky', date: p.record.createdAt, lien: 'https://bsky.app/profile/' + p.author.handle + '/post/' + p.uri.split('/').pop(), texte: (p.record.text || '').trim() });
+            liste.push({ id: p.uri, parent: parent, avatar: p.author.avatar, nom: p.author.displayName || p.author.handle, reseau: 'Bluesky', date: p.record.createdAt, lien: 'https://bsky.app/profile/' + p.author.handle + '/post/' + p.uri.split('/').pop(), texte: (p.record.text || '').trim() });
           }
-          parcourir(n.replies);
+          parcourir(n.replies, p.uri);
         });
-      })(r.thread.replies);
+      })(r.thread.replies, null);
       return liste;
     });
   }
@@ -91,22 +96,46 @@
     return e;
   }
 
+  function avatar(r) {
+    var rond = el('span', 'article-reponse-avatar', r.nom.charAt(0).toUpperCase());
+    rond.setAttribute('aria-hidden', 'true');
+    if (/^https:\/\//.test(r.avatar || '')) {
+      var img = el('img');
+      img.alt = ''; img.width = 44; img.height = 44; img.referrerPolicy = 'no-referrer';
+      // L'initiale reste visible si l'image ne charge pas.
+      img.onerror = function () { img.remove(); };
+      img.src = r.avatar;
+      rond.appendChild(img);
+    }
+    return rond;
+  }
+
+  function ligne(r, suite) {
+    var li = el('li', 'article-reponse' + (suite ? ' article-reponse--suite' : ''));
+    var bulle = el('div', 'article-reponse-bulle'), meta = el('p', 'article-reponse-meta');
+    meta.appendChild(el('strong', '', r.nom));
+    var a = el('a', '', new Date(r.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) + ' sur ' + r.reseau);
+    a.href = r.lien; a.target = '_blank'; a.rel = 'nofollow noopener';
+    meta.appendChild(a);
+    bulle.appendChild(meta);
+    bulle.appendChild(el('p', 'article-reponse-texte', r.texte));
+    li.appendChild(avatar(r));
+    li.appendChild(bulle);
+    return li;
+  }
+
   function afficher(reponses) {
     reponses = reponses.filter(function (r) { return r.texte && /^https:\/\//.test(r.lien || '') && masquees.indexOf(r.lien) === -1; });
     if (!reponses.length) { return; }
     reponses.sort(function (a, b) { return new Date(a.date) - new Date(b.date); });
-    var liste = zone.querySelector('ul');
-    reponses.forEach(function (r) {
-      var li = el('li', 'article-reponse'), meta = el('p', 'article-reponse-meta');
-      meta.appendChild(el('strong', '', r.nom));
-      meta.appendChild(document.createTextNode(' · '));
-      var a = el('a', '', new Date(r.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) + ', ' + r.reseau);
-      a.href = r.lien; a.rel = 'nofollow noopener';
-      meta.appendChild(a);
-      li.appendChild(meta);
-      li.appendChild(el('p', 'article-reponse-texte', r.texte));
-      liste.appendChild(li);
-    });
+    var ids = reponses.map(function (r) { return r.id; }), liste = zone.querySelector('ul');
+    // Chaque message est suivi de ses réponses.
+    (function poser(groupe, suite) {
+      groupe.forEach(function (r) {
+        liste.appendChild(ligne(r, suite));
+        poser(reponses.filter(function (x) { return x.parent === r.id; }), true);
+      });
+    })(reponses.filter(function (r) { return !r.parent || ids.indexOf(r.parent) === -1; }), false);
     zone.hidden = false;
   }
 
