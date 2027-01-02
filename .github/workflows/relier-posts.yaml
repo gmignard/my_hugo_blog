@@ -1,0 +1,46 @@
+name: Relier les posts
+
+# Relie chaque article à ses posts Mastodon et Bluesky, pour afficher les réponses.
+# N'écrit que data/echanges.json, et seulement s'il y a du nouveau.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 * * * *" # Toutes les heures, GitHub peut prendre du retard
+  pull_request: # Essai à blanc quand le robot est modifié
+    paths:
+      - .github/workflows/relier-posts.yaml
+      - bin/relier-posts.mjs
+
+permissions:
+  contents: write
+
+concurrency:
+  group: relier-posts-${{ github.ref }}
+
+jobs:
+  relier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v5
+      - name: Essai à blanc
+        if: github.event_name == 'pull_request'
+        run: node bin/relier-posts.mjs --essai
+      - name: Chercher les nouveaux partages
+        if: github.event_name != 'pull_request'
+        run: node bin/relier-posts.mjs
+      - name: Commit and push changes
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "github-actions"
+          git add data/echanges.json
+          if git diff --cached --quiet; then
+            echo "Aucun changement, skip"
+            exit 0
+          fi
+          git commit -m "Relie les articles a leurs posts"
+          git pull --rebase
+          git push
