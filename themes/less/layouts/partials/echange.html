@@ -1,7 +1,8 @@
 {{/*
   Fin d'article : une invitation à échanger, puis les réponses reçues.
 
-  Dans l'en-tête de l'article, coller les liens des posts qui l'annoncent :
+  Les posts Mastodon et Bluesky qui contiennent le lien de l'article sont trouvés
+  tout seuls (bin/relier-posts.mjs). Pour en ajouter un à la main, dans l'en-tête :
     mastodon: "https://mastodon.social/@gregmignard/123"
     bluesky: "https://bsky.app/profile/gregorymignard.com/post/abc"
     instagram: "https://www.instagram.com/p/abc/"
@@ -19,8 +20,10 @@
 {{ $sujet := replace (urlquery .Title) "+" "%20" }}
 {{ $mail := printf "mailto:hello@gregorymignard.com?subject=%s" $sujet }}
 {{/* Le post de l'article s'il est renseigné, sinon le profil */}}
-{{ $postsMastodon := slice | append (.Params.mastodon | default slice) }}
-{{ $postsBluesky := slice | append (.Params.bluesky | default slice) }}
+{{/* L'en-tête d'abord, puis les posts trouvés par le robot (data/echanges.json) */}}
+{{ $auto := index (site.Data.echanges | default dict) (path.Base .RelPermalink) | default dict }}
+{{ $postsMastodon := slice | append (.Params.mastodon | default slice) | append ($auto.mastodon | default slice) | uniq }}
+{{ $postsBluesky := slice | append (.Params.bluesky | default slice) | append ($auto.bluesky | default slice) | uniq }}
 {{ $mastodon := index $postsMastodon 0 | default "https://mastodon.social/@gregmignard" }}
 {{ $bluesky := index $postsBluesky 0 | default "https://bsky.app/profile/gregorymignard.com" }}
 {{ $instagram := .Params.instagram | default "https://www.instagram.com/gregmignard/" }}
